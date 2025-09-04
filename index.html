@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Real-Time Salary Counter</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      font-family: 'Poppins', Arial, sans-serif;
+      margin: 0;
+    }
+    .counter-box {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 40px 60px;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: default;
+      max-width: 400px;
+      width: 90%;
+    }
+    .counter-box:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.6);
+    }
+    h1 {
+      font-size: 32px;
+      margin-bottom: 20px;
+      color: #ffffffdd;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    #balance {
+      font-size: 48px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow:
+        0 0 8px rgba(44, 123, 229, 0.8),
+        0 0 20px rgba(44, 123, 229, 0.6),
+        0 0 30px rgba(44, 123, 229, 0.4);
+      margin-bottom: 15px;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 16px;
+      color: #e0e0e0cc;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="counter-box">
+    <h1>💰 Real-Time Salary Counter</h1>
+    <div id="balance">Loading...</div>
+    <div class="note">Start Date: 24 July 2025</div>
+  </div>
+
+  <script>
+    // Config
+    const annualCTC = 1764000;
+    const startDate = new Date("2025-07-24T00:00:00");  // Start date
+
+    const secondsInYear = 365 * 24 * 60 * 60;
+    const perMillisecondIncome = annualCTC / (secondsInYear * 1000); // finer precision
+
+    function updateCounter() {
+      const now = new Date();
+      const elapsedMilliseconds = now - startDate;
+      const currentBalance = elapsedMilliseconds * perMillisecondIncome;
+
+      document.getElementById("balance").textContent =
+        "₹" + currentBalance.toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      
+      requestAnimationFrame(updateCounter); // ~60 FPS smooth updates
+    }
+
+    // Start animation loop
+    updateCounter();
+  </script>
+
+</body>
+</html>
