@@ -10,51 +10,84 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 100vh;
-      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #0f2027, #203a43, #2c5364);
       font-family: 'Poppins', Arial, sans-serif;
       margin: 0;
+      padding: 20px;
+      color: #e0e0e0;
     }
     .counter-box {
       text-align: center;
-      background: rgba(255, 255, 255, 0.15);
-      padding: 40px 60px;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 40px 30px;
       border-radius: 20px;
-      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      box-shadow: 0 0 30px rgba(0,255,255,0.15), 0 0 60px rgba(0,255,255,0.1);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(0,255,255,0.2);
       transition: transform 0.3s ease, box-shadow 0.3s ease;
-      cursor: default;
-      max-width: 400px;
-      width: 90%;
+      max-width: 500px;
+      width: 100%;
     }
     .counter-box:hover {
-      transform: translateY(-10px);
-      box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.6);
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 0 40px rgba(0,255,255,0.3), 0 0 80px rgba(0,150,255,0.2);
     }
     h1 {
-      font-size: 32px;
+      font-size: 28px;
       margin-bottom: 20px;
-      color: #ffffffdd;
       font-weight: 700;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      background: linear-gradient(90deg, #00f2fe, #4facfe, #43e97b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 15px rgba(0,255,255,0.6);
     }
     #balance {
-      font-size: 48px;
+      font-size: 42px;
       font-weight: 700;
-      color: #ffffff;
-      text-shadow:
-        0 0 8px rgba(44, 123, 229, 0.8),
-        0 0 20px rgba(44, 123, 229, 0.6),
-        0 0 30px rgba(44, 123, 229, 0.4);
-      margin-bottom: 15px;
+      color: #00eaff;
+      margin: 12px 0;
+      text-shadow: 
+        0 0 10px rgba(0,255,255,0.9),
+        0 0 20px rgba(0,150,255,0.6),
+        0 0 30px rgba(0,150,255,0.4);
+    }
+    #daily {
+      font-size: 34px;
+      font-weight: 600;
+      color: #76ffb9;
+      margin: 12px 0;
+      text-shadow: 
+        0 0 8px rgba(100,255,180,0.9),
+        0 0 18px rgba(50,200,120,0.6),
+        0 0 28px rgba(0,150,100,0.4);
     }
     .note {
-      margin-top: 12px;
-      font-size: 16px;
-      color: #e0e0e0cc;
-      font-weight: 500;
+      margin-top: 15px;
+      font-size: 15px;
+      color: #a0faff;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 600px) {
+      .counter-box {
+        padding: 25px 20px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      #balance {
+        font-size: 28px;
+      }
+      #daily {
+        font-size: 24px;
+      }
+      .note {
+        font-size: 13px;
+      }
     }
   </style>
 </head>
@@ -63,32 +96,68 @@
   <div class="counter-box">
     <h1>💰 Real-Time Salary Counter</h1>
     <div id="balance">Loading...</div>
+    <div id="daily">Daily: Loading...</div>
     <div class="note">Start Date: 24 July 2025</div>
   </div>
 
   <script>
     // Config
     const annualCTC = 1764000;
-    const startDate = new Date("2025-07-24T00:00:00");  // Start date
+    const startDate = new Date("2025-07-24T00:00:00");
 
     const secondsInYear = 365 * 24 * 60 * 60;
-    const perMillisecondIncome = annualCTC / (secondsInYear * 1000); // finer precision
+    const perMillisecondIncome = annualCTC / (secondsInYear * 1000);
+
+    // Daily work config
+    const workStartHour = 9, workStartMinute = 15;
+    const workEndHour = 17, workEndMinute = 15;
+    const dailyEarning = 6500;
+    const dailyDurationMs = 8 * 60 * 60 * 1000;
+    const perMsDaily = dailyEarning / dailyDurationMs;
+
+    let displayedDaily = 0;
 
     function updateCounter() {
       const now = new Date();
+
+      // Total salary counter
       const elapsedMilliseconds = now - startDate;
       const currentBalance = elapsedMilliseconds * perMillisecondIncome;
-
       document.getElementById("balance").textContent =
-        "₹" + currentBalance.toLocaleString("en-IN", {
+        "Total: ₹" + currentBalance.toLocaleString("en-IN", {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
         });
-      
-      requestAnimationFrame(updateCounter); // ~60 FPS smooth updates
+
+      // Daily counter
+      let todayStart = new Date(now);
+      todayStart.setHours(workStartHour, workStartMinute, 0, 0);
+
+      let todayEnd = new Date(now);
+      todayEnd.setHours(workEndHour, workEndMinute, 0, 0);
+
+      let targetDaily = 0;
+      if (now.getDay() !== 0) { // not Sunday
+        if (now >= todayStart && now <= todayEnd) {
+          const elapsedToday = now - todayStart;
+          targetDaily = elapsedToday * perMsDaily;
+        } else if (now > todayEnd) {
+          targetDaily = dailyEarning;
+        }
+      }
+
+      // Smooth animation (lerp)
+      displayedDaily += (targetDaily - displayedDaily) * 0.1;
+
+      document.getElementById("daily").textContent =
+        "Daily: ₹" + displayedDaily.toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+
+      requestAnimationFrame(updateCounter);
     }
 
-    // Start animation loop
     updateCounter();
   </script>
 
