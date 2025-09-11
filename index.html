@@ -96,7 +96,7 @@
   <div class="counter-box">
     <h1>💰 Real-Time Earning Counter</h1>
     <div id="balance">Loading...</div>
-    <div id="daily">Daily: Loading...</div>
+    <div id="daily">Aaj ki kamayi: Loading...</div>
     <div class="note">Start Date: 24 July 2025</div>
   </div>
 
@@ -150,7 +150,7 @@
       displayedDaily += (targetDaily - displayedDaily) * 0.1;
 
       document.getElementById("daily").textContent =
-        "Daily: ₹" + displayedDaily.toLocaleString("en-IN", {
+        "Aaj ki kamayi: ₹" + displayedDaily.toLocaleString("en-IN", {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
         });
